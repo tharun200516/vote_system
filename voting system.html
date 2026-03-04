@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Simple Voting System</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5">
+
+  <!-- USER LOGIN -->
+  <div id="login" class="card p-4">
+    <h2>User Login</h2>
+    <input id="email" class="form-control mb-2" placeholder="Email">
+    <input id="pass" type="password" class="form-control mb-2" placeholder="Password">
+    <button class="btn btn-primary" onclick="login()">Login</button>
+  </div>
+
+  <!-- VOTING -->
+  <div id="vote" class="card p-4" style="display:none;">
+    <h2>Vote</h2>
+
+    <input type="radio" name="candidate" value="TVK"> TVK <br>
+    <input type="radio" name="candidate" value="DMK"> DMK <br>
+    <input type="radio" name="candidate" value="ADMK"> ADMK <br>
+    <input type="radio" name="candidate" value="NTK"> NTK <br>
+
+    <button class="btn btn-success mt-2" onclick="vote()">Submit Vote</button>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results" class="card p-4" style="display:none;">
+    <h2>Results</h2>
+    <div id="resultList"></div>
+  </div>
+
+  <!-- ADMIN LOGIN -->
+  <div id="adminLogin" class="card p-4 mt-4">
+    <h2>Admin Login</h2>
+    <input id="adminEmail" class="form-control mb-2" placeholder="Admin Email">
+    <input id="adminPass" type="password" class="form-control mb-2" placeholder="Admin Password">
+    <button class="btn btn-warning" onclick="adminLogin()">Login as Admin</button>
+  </div>
+
+  <!-- ADMIN PANEL -->
+  <div id="adminPanel" class="card p-4 mt-4" style="display:none;">
+    <h2>Admin Panel</h2>
+    <div id="adminResults"></div>
+    <button class="btn btn-secondary mt-2" onclick="resetVotes()">Reset Votes</button>
+    <button class="btn btn-danger mt-2" onclick="logout()">Logout</button>
+  </div>
+
+</div>
+
+<script>
+
+let voted = false;
+
+let votes = {
+  TVK: 0,
+  DMK: 0,
+  ADMK: 0,
+  NTK: 0
+};
+
+function login() {
+  let email = document.getElementById("email").value;
+  let password = document.getElementById("pass").value;
+
+  if (email === "" || password === "") {
+    alert("Enter Email and Password!");
+    return;
+  }
+
+  document.getElementById("login").style.display = "none";
+  document.getElementById("vote").style.display = "block";
+}
+
+function vote() {
+
+  if (voted) {
+    alert("You already voted!");
+    return;
+  }
+
+  let choice = document.querySelector('input[name="candidate"]:checked');
+
+  if (!choice) {
+    alert("Select a candidate!");
+    return;
+  }
+
+  votes[choice.value]++;
+  voted = true;
+
+  showResults();
+}
+
+function showResults() {
+
+  document.getElementById("vote").style.display = "none";
+  document.getElementById("results").style.display = "block";
+
+  let html = "";
+
+  for (let name in votes) {
+    html += `<p><strong>${name}</strong>: ${votes[name]} votes</p>`;
+  }
+
+  document.getElementById("resultList").innerHTML = html;
+}
+
+function resetSystem() {
+
+  votes = { TVK: 0, DMK: 0, ADMK: 0, NTK: 0 };
+  voted = false;
+
+  document.getElementById("results").style.display = "none";
+  document.getElementById("login").style.display = "block";
+
+  alert("System Reset Done!");
+}
+
+function adminLogin() {
+
+  let email = document.getElementById("adminEmail").value.trim();
+  let password = document.getElementById("adminPass").value.trim();
+
+  // 👇 Correct Admin Credentials
+  if (email === "admin@gmail.com" && password === "1234") {
+
+      alert("Admin Login Success");
+
+      document.getElementById("adminLogin").style.display = "none";
+      document.getElementById("adminPanel").style.display = "block";
+
+      showAdminResults();
+
+  } else {
+      alert("Invalid Admin Credentials");
+  }
+}
+
+function showAdminResults() {
+
+  let html = "<h4>Current Vote Counts</h4>";
+
+  for (let name in votes) {
+    html += `<p><strong>${name}</strong>: ${votes[name]} votes</p>`;
+  }
+
+  document.getElementById("adminResults").innerHTML = html;
+}
+
+function resetVotes() {
+
+  votes = { TVK: 0, DMK: 0, ADMK: 0, NTK: 0 };
+  showAdminResults();
+  alert("All votes reset!");
+}
+
+function logout() {
+
+  document.getElementById("adminPanel").style.display = "none";
+  document.getElementById("adminLogin").style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
